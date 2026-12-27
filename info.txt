@@ -43,13 +43,13 @@ File                          	What it does
 templates/index.html	The structure of the page: heading, text box, buttons and an empty area for the answer
 static/style.css	    The looks: colours, spacing and layout. It's CSS, not style.js
 static/script.js	    The actions: what happens when you click "Generate Plan", Copy or Download PDF
-app.py	                The web server (FastAPI). It shows the page and accepts your requests
-backend.py	            The brain. It runs the agents using LangGraph
+app.py	                FastAPI app entry point. It shows the page and accepts your requests
+backend.py	            The brain. LangGraph travel workflow
 tools/flight_tool.py	Turns place names into airport codes (Japan → NRT) and fetches live flights
 tools/tavily_tool.py	we have used in hotel_agent to find hotel information.(it is a real-time web search and data extraction engine built specifically for LLMs and AI agents)
 tools/__init__.py	    An empty file that marks tools as a Python package
 .env	                Your private keys and database address. It isn't in the repo, so you create it
-
+requirements.txt        Python dependencies
 
 ................................................................
 What happens when you click the button:
