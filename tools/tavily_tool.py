@@ -1,6 +1,7 @@
 from tavily import TavilyClient
 import os
 from dotenv import load_dotenv
+from langsmith import traceable
 
 load_dotenv()
 

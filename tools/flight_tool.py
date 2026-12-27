@@ -5,6 +5,7 @@ import airportsdata
 import pycountry
 import requests
 from dotenv import load_dotenv
+from langsmith import traceable
 
 load_dotenv()
 
