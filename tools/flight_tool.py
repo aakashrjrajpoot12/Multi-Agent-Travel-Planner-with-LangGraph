@@ -15,7 +15,7 @@ API_KEY = os.getenv("AVIATIONSTACK_API_KEY")
 
 # Default origin when user says only destination, e.g. "Japan trip"
 # Change this if your default location is not Bangladesh/Dhaka.
-DEFAULT_ORIGIN_IATA = os.getenv("DEFAULT_ORIGIN_IATA", "DAC")
+DEFAULT_ORIGIN_IATA = os.getenv("DEFAULT_ORIGIN_IATA", "IND")
 
 
 BASE_URL = "https://api.aviationstack.com/v1/flights"
@@ -358,63 +358,32 @@ def parse_route(query: str):
         arr = codes[1].upper()
         return dep, arr
 
-    # Pattern: from X to Y
-    match = re.search(
-        r"\bfrom\s+(.+?)\s+\bto\s+(.+?)(?:\s+(?:on|for|under|including|with|in|at)\b|[.!?]|$)",
-        q_lower,
-    )
+        # Natural language: locate every known place in the sentence.
+    # The place right after "from" is the origin; the first other place
+    # is the destination. Word order no longer matters.
+    found = []  # (position, iata, follows_from)
+    for name in find_location_mentions(q):
+        iata = resolve_location_to_iata(name)
+        if not iata:
+            continue
+        for m in re.finditer(rf"\b{re.escape(name)}\b", q_lower):
+            follows_from = bool(re.search(r"\bfrom\s+$", q_lower[:m.start()]))
+            found.append((m.start(), iata, follows_from))
+    found.sort()
 
-    if match:
-        origin_text = match.group(1)
-        dest_text = match.group(2)
+    origin = next((iata for _, iata, is_from in found if is_from), None)
+    others = []
+    for _, iata, _ in found:
+        if iata != origin and iata not in others:
+            others.append(iata)
 
-        dep_iata = resolve_location_to_iata(origin_text)
-        arr_iata = resolve_location_to_iata(dest_text)
-
-        return dep_iata, arr_iata
-
-    # Pattern: to Y from X
-    match = re.search(
-        r"\bto\s+(.+?)\s+\bfrom\s+(.+?)(?:\s+(?:on|for|under|including|with|in|at)\b|[.!?]|$)",
-        q_lower,
-    )
-
-    if match:
-        dest_text = match.group(1)
-        origin_text = match.group(2)
-
-        dep_iata = resolve_location_to_iata(origin_text)
-        arr_iata = resolve_location_to_iata(dest_text)
-
-        return dep_iata, arr_iata
-
-    # Pattern: flights from X
-    match = re.search(r"\bfrom\s+(.+?)(?:[.!?]|$)", q_lower)
-
-    if match:
-        origin_text = match.group(1)
-        dep_iata = resolve_location_to_iata(origin_text)
-        return dep_iata, None
-
-    # Pattern: flights to X
-    match = re.search(r"\bto\s+(.+?)(?:[.!?]|$)", q_lower)
-
-    if match:
-        dest_text = match.group(1)
-        arr_iata = resolve_location_to_iata(dest_text)
-        return None, arr_iata
-
-    # Fallback: find country/city mentions
-    mentions = find_location_mentions(q)
-
-    if len(mentions) >= 2:
-        dep_iata = resolve_location_to_iata(mentions[0])
-        arr_iata = resolve_location_to_iata(mentions[1])
-        return dep_iata, arr_iata
-
-    if len(mentions) == 1:
-        arr_iata = resolve_location_to_iata(mentions[0])
-        return DEFAULT_ORIGIN_IATA, arr_iata
+    if origin:
+        return origin, others[0] if others else None
+    if len(others) >= 2:
+        return others[0], others[1]
+    if others:
+        # A lone place without "from" is the destination
+        return DEFAULT_ORIGIN_IATA, others[0]
 
     return None, None
 
