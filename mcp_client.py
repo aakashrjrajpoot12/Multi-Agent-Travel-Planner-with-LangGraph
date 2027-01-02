@@ -47,7 +47,7 @@ WEATHER_ENV["OPENWEATHER_API_KEY"] = (
 # ==========================================
 
 llm = ChatGroq(
-    model="llama-3.3-70b-versatile",
+    model="openai/gpt-oss-120b",  
     api_key=GROQ_API_KEY
 )
 
@@ -59,7 +59,7 @@ llm = ChatGroq(
 client = MultiServerMCPClient(
     {
         "tavily": {
-            "transport": "streamable_http",
+            "transport": "streamable_http",#remote mcp server
             "url": (
                 "https://mcp.tavily.com/mcp/"
                 f"?tavilyApiKey={TAVILY_API_KEY}"
@@ -67,7 +67,7 @@ client = MultiServerMCPClient(
         },
 
         "aviationstack": {
-            "transport": "stdio",
+            "transport": "stdio",#local mcp server(from github )
             "command": "uvx",
             "args": [
                 "aviationstack-mcp"
@@ -76,7 +76,7 @@ client = MultiServerMCPClient(
         },
 
         "weather": {
-            "transport": "stdio",
+            "transport": "stdio",#local mcp server
 
             # Use the same Python environment that runs app.py.
             "command": sys.executable,

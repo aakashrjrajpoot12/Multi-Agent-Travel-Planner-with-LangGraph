@@ -11,7 +11,7 @@ mcp = FastMCP("Weather MCP Server")
 OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
 
 
-@mcp.tool()
+@mcp.tool() #custom MCP we have declared
 def get_current_weather(city: str):
 
     response = requests.get(
@@ -79,6 +79,6 @@ def get_forecast(city: str):
 
 
 
-
+# to run inside local
 if __name__ == "__main__":
     mcp.run()
